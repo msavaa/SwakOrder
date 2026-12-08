@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwakOrder — Sign In</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet" />
+</head>
+<body class="auth-page">
+
+  <!-- Top Bar -->
+  <header class="auth-topbar">
+    <a href="index.html" class="brand-logo">
+      <img src="images/logo 2.png" alt="SwakOrder" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="brand-logo-fallback" style="display:none;">
+        <span class="brand-burger-icon">🍔</span>
+        <div class="brand-text"><span>Swak</span><span>Order</span></div>
+      </div>
+    </a>
+
+    <div id="live-clock" class="clock-badge">December 05, 2026 1:01 AM</div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="auth-main">
+    <div>
+      <!-- 1. Landing Intro View -->
+      <section id="landing-view" class="hero-copy landing-copy">
+        <h1 class="hero-title-big landing-title-big">SWAK</h1>
+        <p class="hero-subtitle landing-subtitle">sa Bulsa<br />sa Panlasa</p>
+        <button type="button" id="btn-open-signin" class="btn-hero-signin btn-landing-signin">Sign in</button>
+      </section>
+
+      <!-- 2. Staff Selection & PIN Pad View -->
+      <section id="pin-view" class="pin-card hidden">
+        <h2>Who is using SwakOrder?</h2>
+
+        <div id="login-error" class="error-banner hidden"></div>
+
+        <div class="form-group">
+          <label for="staff-select">Select Owner or Staff</label>
+          <select id="staff-select" class="form-control">
+            <option value="">Select</option>
+          </select>
+        </div>
+
+        <p class="pin-prompt-label">Enter your PIN</p>
+        <div class="pin-dots" id="pin-dots">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+
+        <div class="keypad-grid" id="keypad">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <span class="key-spacer"></span>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn" id="btn-clear-pin">Clear</button>
+        </div>
+
+        <button type="button" id="btn-submit-login" class="btn btn-primary btn-block">Sign in</button>
+      </section>
+    </div>
+
+    <!-- Right Column: Transparent Burger from images/Landing page burger.png -->
+    <div class="hero-visual landing-visual">
+      <img
+        src="images/Landing page burger.png"
+        alt="SwakOrder Burger"
+        class="hero-burger-img landing-burger-img"
+      />
+    </div>
+  </main>
+
+  <script src="product.js"></script>
+  <script src="script.js"></script>
+  <script>
+    const FALLBACK_STAFF = [
+      { id: 'staff-owner-1', name: 'Owner', role: 'Owner', pin: '1234', active: true },
+      { id: 'staff-staff-1', name: 'Staff', role: 'Staff', pin: '5678', active: true },
+      { id: 'staff-maria-1', name: 'Maria', role: 'Staff', pin: '1111', active: true },
+      { id: 'staff-juan-1', name: 'Juan', role: 'Staff', pin: '2222', active: true },
+    ];
+
+    if (typeof ensureDemoSeeded === 'function') {
+      ensureDemoSeeded();
+    }
+    if (typeof startLiveClock === 'function') {
+      startLiveClock('live-clock', ' ');
+    }
+
+    const landingView = document.getElementById('landing-view');
+    const pinView = document.getElementById('pin-view');
+    const staffSelect = document.getElementById('staff-select');
+    const loginError = document.getElementById('login-error');
+    const dots = document.querySelectorAll('#pin-dots .pin-dot');
+
+    let currentPin = '';
+    let availableStaff = [...FALLBACK_STAFF];
+
+    function renderPinDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < currentPin.length);
+      });
+    }
+
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.classList.remove('hidden');
+    }
+
+    function clearError() {
+      loginError.textContent = '';
+      loginError.classList.add('hidden');
+    }
+
+    function populateStaffDropdown(list) {
+      const normalized = Array.isArray(list) && list.length > 0 ? list : FALLBACK_STAFF;
+
+      const hasOwner = normalized.some((s) => String(s.role).toLowerCase() === 'owner');
+      const hasStaff = normalized.some((s) => String(s.role).toLowerCase() === 'staff');
+
+      const merged = [...normalized];
+      if (!hasOwner) merged.unshift(FALLBACK_STAFF[0]);
+      if (!hasStaff) merged.splice(1, 0, FALLBACK_STAFF[1]);
+
+      availableStaff = merged;
+      staffSelect.innerHTML = '<option value="">Select Owner or Staff</option>';
+
+      merged.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.name} — ${s.role}`;
+        opt.dataset.role = s.role;
+        staffSelect.appendChild(opt);
+      });
+    }
+
+    async function loadStaffOptions() {
+      populateStaffDropdown(FALLBACK_STAFF);
+
+      try {
+        if (typeof apiFetch === 'function') {
+          const apiList = await apiFetch('/api/staff/list');
+          if (Array.isArray(apiList) && apiList.length > 0) {
+            populateStaffDropdown(apiList);
+          }
+        }
+      } catch (_) {
+        // Keep populated options for demo mode
+      }
+    }
+
+    window.quickFill = (roleOrId, pin) => {
+      clearError();
+      const targetRole = String(roleOrId).toLowerCase().includes('owner') ? 'owner' : 'staff';
+      const match = availableStaff.find((s) => String(s.role).toLowerCase() === targetRole);
+      if (match) {
+        staffSelect.value = String(match.id);
+      }
+      currentPin = String(pin);
+      renderPinDots();
+    };
+
+    document.getElementById('btn-open-signin').addEventListener('click', () => {
+      landingView.classList.add('hidden');
+      pinView.classList.remove('hidden');
+    });
+
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn) return;
+      clearError();
+
+      if (btn.id === 'btn-clear-pin') {
+        currentPin = '';
+        renderPinDots();
+        return;
+      }
+
+      const digit = btn.dataset.key;
+      if (digit !== undefined && currentPin.length < 4) {
+        currentPin += digit;
+        renderPinDots();
+      }
+    });
+
+document.getElementById('btn-submit-login').addEventListener('click', async () => {
+      clearError();
+      const staffId = staffSelect.value;
+
+      if (!staffId) {
+        showError('Please select Owner or Staff first.');
+        return;
+      }
+      if (currentPin.length !== 4) {
+        showError('Please enter your 4-digit PIN.');
+        return;
+      }
+
+      const selectedStaff = availableStaff.find((s) => String(s.id) === String(staffId));
+      const selectedRole =
+        selectedStaff?.role ||
+        staffSelect.options[staffSelect.selectedIndex]?.dataset?.role ||
+        'Staff';
+
+      try {
+        const user = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: { staff_id: staffId, pin: currentPin, role: selectedRole },
+        });
+
+        if (!user || !user.role) {
+          currentPin = '';
+          renderPinDots();
+          showError('Wrong PIN. Try again.');
+          return;
+        }
+
+        if (typeof setSessionUser === 'function') {
+          setSessionUser(user);
+        }
+
+        window.location.href = String(user.role).toLowerCase() === 'owner' ? 'owner.html' : 'pos.html';
+      } catch (err) {
+        currentPin = '';
+        renderPinDots();
+        const msg = String(err?.message || '').toLowerCase();
+        if (msg.includes('invalid') || msg.includes('pin') || msg.includes('401') || msg.includes('unauthorized')) {
+          showError('Wrong PIN. Try again.');
+        } else {
+          showError(err?.message || 'Wrong PIN. Try again.');
+        }
+      }
+    });
+
+    loadStaffOptions();
+  </script>
+</body>
+</html>

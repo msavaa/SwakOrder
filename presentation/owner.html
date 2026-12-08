@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwakOrder — Owner Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="owner-layout">
+    <!-- Left Sidebar -->
+    <aside class="owner-sidebar" id="owner-sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-logo-wrap">
+          <a href="owner.html" class="brand-logo">
+            <img src="images/logo 2.png" alt="SwakOrder" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="brand-logo-fallback" style="display:none;">
+              <span class="brand-burger-icon">🍔</span>
+              <div class="brand-text"><span>Swak</span><span>Order</span></div>
+            </div>
+          </a>
+        </div>
+
+        <nav class="sidebar-nav" id="owner-nav">
+          <button type="button" class="nav-tab-btn active" data-tab="sales">Sales Dashboard</button>
+          <button type="button" class="nav-tab-btn" data-tab="products">Product Management</button>
+          <button type="button" class="nav-tab-btn" data-tab="activity">Activity Log</button>
+          <button type="button" class="nav-tab-btn" data-tab="backup">Backup &amp; Export</button>
+          <button type="button" class="nav-tab-btn" data-tab="staff">Staff Management</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <p class="signed-in-label">Signed In: <strong id="owner-name-label">Owner</strong></p>
+        <a href="pos.html" class="btn btn-outline btn-block btn-sm" style="margin-bottom:8px;">Open POS Terminal</a>
+        <button type="button" id="btn-owner-signout" class="btn btn-cream btn-block">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="owner-content-area">
+      <!-- Top Header -->
+      <div class="owner-header-bar">
+        <div class="owner-header-left">
+          <button type="button" class="mobile-menu-toggle" id="btn-toggle-sidebar">☰ Menu</button>
+          <h1 class="page-heading" id="view-title">Sales Dashboard</h1>
+        </div>
+
+        <div class="header-right-actions">
+          <div id="owner-clock" class="clock-badge clock-badge-dark">December 04, 2026 11:31 PM</div>
+          <button type="button" id="btn-header-add-product" class="btn btn-primary hidden">Add Product</button>
+          <button type="button" id="btn-header-add-staff" class="btn btn-primary hidden">Add Staff</button>
+        </div>
+      </div>
+
+      <!-- ==================== 1. SALES DASHBOARD TAB ==================== -->
+      <section id="tab-sales">
+        <div class="kpi-grid">
+          <div class="card-box kpi-card">
+            <div class="kpi-label">Today's Sales</div>
+            <div class="kpi-value" id="kpi-today-sales">PHP 0</div>
+          </div>
+          <div class="card-box kpi-card">
+            <div class="kpi-label">Orders Today</div>
+            <div class="kpi-value" id="kpi-orders-today">0</div>
+          </div>
+          <div class="card-box kpi-card">
+            <div class="kpi-label">Average Order Value</div>
+            <div class="kpi-value" id="kpi-avg-order">PHP 0</div>
+          </div>
+        </div>
+
+        <div class="analytics-mid-grid">
+          <div class="card-box">
+            <div class="chart-title">Daily Sales, this month (bar chart)</div>
+            <div class="bar-chart-wrap" id="daily-sales-chart"></div>
+          </div>
+
+          <div class="card-box">
+            <div class="chart-title">Best Selling Items</div>
+            <div id="best-sellers-list">
+              <p style="color:var(--text-muted); font-size:0.9rem;">No sales recorded yet today.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="chart-title">Peak Hours</div>
+          <div class="bar-chart-wrap" id="peak-hours-chart"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. PRODUCT MANAGEMENT TAB ==================== -->
+      <section id="tab-products" class="hidden">
+        <div class="split-panel-grid">
+          <!-- Left: Product List -->
+          <div class="card-box">
+            <div class="filter-bar">
+              <input type="text" id="prod-search" class="form-control" placeholder="Search Products" />
+              <select id="prod-cat-filter" class="form-control">
+                <option value="All">All Categories</option>
+                <option value="Burgers">Burgers</option>
+                <option value="Pasta">Pasta</option>
+                <option value="Rice Meals">Rice Meals</option>
+                <option value="Pizza">Pizza</option>
+              </select>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Add/Edit Product Form -->
+          <div class="card-box" id="product-form-card">
+            <h3 style="margin-bottom:16px;" id="product-form-heading">Add/Edit Product</h3>
+            <div id="prod-form-error" class="error-banner hidden"></div>
+
+            <form id="product-form">
+              <input type="hidden" id="prod-edit-id" />
+
+              <div class="form-group">
+                <label for="prod-name">Name</label>
+                <input type="text" id="prod-name" class="form-control" placeholder="Product name" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-category">Category</label>
+                <select id="prod-category" class="form-control" required>
+                  <option value="Burgers">Burgers</option>
+                  <option value="Pasta">Pasta</option>
+                  <option value="Rice Meals">Rice Meals</option>
+                  <option value="Pizza">Pizza</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prod-price">Price</label>
+                <input type="number" id="prod-price" class="form-control" placeholder="PHP" min="1" step="0.01" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-available">Availability</label>
+                <select id="prod-available" class="form-control">
+                  <option value="true">Available</option>
+                  <option value="false">Sold Out</option>
+                </select>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:18px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">Save</button>
+                <button type="button" id="btn-prod-cancel" class="btn btn-outline" style="flex:1;">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. ACTIVITY LOG TAB ==================== -->
+      <section id="tab-activity" class="hidden">
+        <div class="card-box">
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:16px;">
+            Product and Price edits, with before and after values
+          </p>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date and Time</th>
+                  <th>Action</th>
+                  <th>Product</th>
+                  <th>Before</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody id="activity-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. BACKUP & EXPORT TAB ==================== -->
+      <section id="tab-backup" class="hidden">
+        <div class="split-panel-grid" style="grid-template-columns: 1fr 1.6fr;">
+          <!-- Left: Export Buttons -->
+          <div class="card-box">
+            <h3 style="margin-bottom:16px;">Export Data</h3>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <button type="button" id="btn-export-orders-csv" class="btn btn-primary btn-block">Export order (CSV)</button>
+              <button type="button" id="btn-export-sales-csv" class="btn btn-primary btn-block">Export sales (CSV)</button>
+              <button type="button" id="btn-export-backup-json" class="btn btn-primary btn-block">Download full backup (JSON)</button>
+            </div>
+          </div>
+
+          <!-- Right: Daily Automatic Backups -->
+          <div class="card-box">
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+              Automatic daily backups (kept for 30 days)
+            </p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="backups-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. STAFF MANAGEMENT TAB ==================== -->
+      <section id="tab-staff" class="hidden">
+        <div class="split-panel-grid">
+          <!-- Left: Staff Table -->
+          <div class="card-box">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Access</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Add Staff Form -->
+          <div class="card-box">
+            <h3 style="margin-bottom:16px;">Add Staff</h3>
+            <div id="staff-form-error" class="error-banner hidden"></div>
+
+            <form id="staff-form">
+              <div class="form-group">
+                <label for="new-staff-name">Name</label>
+                <input type="text" id="new-staff-name" class="form-control" placeholder="Staff name" required />
+              </div>
+
+              <div class="form-group">
+                <label for="new-staff-pin">PIN</label>
+                <input type="password" id="new-staff-pin" class="form-control" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="4 digits" required />
+              </div>
+
+              <div class="form-group">
+                <label for="new-staff-pin-confirm">Confirm PIN</label>
+                <input type="password" id="new-staff-pin-confirm" class="form-control" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Re-enter PIN" required />
+              </div>
+
+              <div class="form-group">
+                <label for="new-staff-role">Access</label>
+                <select id="new-staff-role" class="form-control">
+                  <option value="Staff">Staff</option>
+                  <option value="Owner">Owner</option>
+                </select>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:18px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">Save</button>
+                <button type="reset" class="btn btn-outline" style="flex:1;">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="product.js"></script>
+  <script>
+    startLiveClock('owner-clock', ' ');
+
+    let allProducts = [];
+    const tabTitles = {
+      sales: 'Sales Dashboard',
+      products: 'Products',
+      activity: 'Activity Log',
+      backup: 'Backup & Export',
+      staff: 'Staff Management',
+    };
+
+    const sidebar = document.getElementById('owner-sidebar');
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+
+    document.getElementById('btn-owner-signout').addEventListener('click', signOutUser);
+
+    document.getElementById('owner-nav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-tab-btn');
+      if (!btn) return;
+      switchOwnerTab(btn.dataset.tab);
+      sidebar.classList.remove('open');
+    });
+
+    function switchOwnerTab(tabKey) {
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabKey);
+      });
+
+      ['sales', 'products', 'activity', 'backup', 'staff'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabKey);
+      });
+
+      document.getElementById('view-title').textContent = tabTitles[tabKey] || 'Dashboard';
+      document.getElementById('btn-header-add-product').classList.toggle('hidden', tabKey !== 'products');
+      document.getElementById('btn-header-add-staff').classList.toggle('hidden', tabKey !== 'staff');
+
+      if (tabKey === 'sales') loadSalesDashboard();
+      if (tabKey === 'products') loadProductsTable();
+      if (tabKey === 'activity') loadActivityLogs();
+      if (tabKey === 'backup') loadBackups();
+      if (tabKey === 'staff') loadStaffTable();
+    }
+
+    // ==================== 1. SALES DASHBOARD ====================
+    async function loadSalesDashboard() {
+      try {
+        const [summary, daily, bestSellers, peakHours] = await Promise.all([
+          apiFetch('/api/reports/summary?period=today'),
+          apiFetch('/api/reports/daily?period=month'),
+          apiFetch('/api/reports/best-sellers?period=today'),
+          apiFetch('/api/reports/peak-hours?period=today'),
+        ]);
+
+        document.getElementById('kpi-today-sales').textContent = formatPHP(summary.total_sales);
+        document.getElementById('kpi-orders-today').textContent = summary.order_count || 0;
+        document.getElementById('kpi-avg-order').textContent = formatPHP(summary.average_order_value);
+
+        const dailyWrap = document.getElementById('daily-sales-chart');
+        if (!daily || daily.length === 0) {
+          dailyWrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.88rem;">No daily sales data yet.</p>';
+        } else {
+          const maxDaily = Math.max(...daily.map((d) => d.total_sales), 1);
+          dailyWrap.innerHTML = daily.map((d) => {
+            const pct = Math.max(4, Math.round((d.total_sales / maxDaily) * 100));
+            const label = d.date.slice(5);
+            return `
+              <div class="bar-col" title="${d.date}: ${formatPHP(d.total_sales)} (${d.order_count} orders)">
+                <div class="bar-fill" style="height:${pct}%"></div>
+                <span class="bar-label">${label}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const bestWrap = document.getElementById('best-sellers-list');
+        if (!bestSellers || bestSellers.length === 0) {
+          bestWrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.88rem;">No items sold yet today.</p>';
+        } else {
+          bestWrap.innerHTML = bestSellers.slice(0, 6).map((item) => `
+            <div class="best-seller-row">
+              <span>${item.name}</span>
+              <strong>${String(item.quantity_sold).padStart(2, '0')}</strong>
+            </div>
+          `).join('');
+        }
+
+        const peakWrap = document.getElementById('peak-hours-chart');
+        const activeHours = (peakHours || []).filter((h) => h.hour >= 8 && h.hour <= 22);
+        const maxPeak = Math.max(...activeHours.map((h) => h.order_count), 1);
+        peakWrap.innerHTML = activeHours.map((h) => {
+          const pct = Math.max(4, Math.round((h.order_count / maxPeak) * 100));
+          const hrLabel = h.hour === 12 ? '12p' : h.hour > 12 ? `${h.hour - 12}p` : `${h.hour}a`;
+          return `
+            <div class="bar-col" title="${hrLabel}: ${h.order_count} orders (${formatPHP(h.total_sales)})">
+              <div class="bar-fill" style="height:${pct}%"></div>
+              <span class="bar-label">${hrLabel}</span>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Dashboard error:', err);
+      }
+    }
+
+    // ==================== 2. PRODUCT MANAGEMENT ====================
+    async function loadProductsTable() {
+      allProducts = await apiFetch('/api/products');
+      const seeded = await seedDefaultMenuIfEmpty(allProducts);
+      if (seeded) {
+        allProducts = await apiFetch('/api/products');
+      }
+      renderProductsTable();
+    }
+
+    function renderProductsTable() {
+      const q = document.getElementById('prod-search').value.toLowerCase();
+      const cat = document.getElementById('prod-cat-filter').value;
+      const tbody = document.getElementById('products-tbody');
+
+      const filtered = allProducts.filter((p) => {
+        const matchName = p.name.toLowerCase().includes(q);
+        const matchCat = cat === 'All' || p.category === cat;
+        return matchName && matchCat;
+      });
+
+      tbody.innerHTML = filtered.map((p) => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${formatPHP(p.price)}</td>
+          <td>
+            <span style="color:${p.available ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
+              ${p.available ? 'Available' : 'Sold Out'}
+            </span>
+          </td>
+          <td>
+            <div class="action-btn-group">
+              <button type="button" class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteProduct('${p.id}', '${p.name.replace(/'/g, "\\'")}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('prod-search').addEventListener('input', renderProductsTable);
+    document.getElementById('prod-cat-filter').addEventListener('change', renderProductsTable);
+
+    window.editProduct = (productId) => {
+      const prod = allProducts.find((p) => String(p.id) === String(productId));
+      if (!prod) {
+        console.warn('Product not found for edit:', productId);
+        return;
+      }
+
+      document.getElementById('prod-edit-id').value = prod.id;
+      document.getElementById('prod-name').value = prod.name || '';
+      document.getElementById('prod-category').value = prod.category || 'Burgers';
+      document.getElementById('prod-price').value = prod.price ?? '';
+      document.getElementById('prod-available').value = prod.available ? 'true' : 'false';
+      document.getElementById('product-form-heading').textContent = `Edit Product: ${prod.name}`;
+      document.getElementById('prod-form-error').classList.add('hidden');
+      document.getElementById('prod-name').focus();
+    };
+
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('product-form-heading').textContent = 'Add/Edit Product';
+      document.getElementById('prod-form-error').classList.add('hidden');
+    }
+
+    document.getElementById('btn-prod-cancel').addEventListener('click', resetProductForm);
+    document.getElementById('btn-header-add-product').addEventListener('click', () => {
+      resetProductForm();
+      document.getElementById('prod-name').focus();
+    });
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('prod-form-error');
+      errBox.classList.add('hidden');
+
+      const editId = document.getElementById('prod-edit-id').value;
+      const payload = {
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-category').value,
+        price: Number(document.getElementById('prod-price').value),
+        available: document.getElementById('prod-available').value === 'true',
+      };
+
+      try {
+        if (editId) {
+          await apiFetch(`/api/products/${encodeURIComponent(editId)}`, {
+            method: 'PUT',
+            body: payload,
+          });
+        } else {
+          await apiFetch('/api/products', {
+            method: 'POST',
+            body: payload,
+          });
+        }
+        resetProductForm();
+        await loadProductsTable();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    window.deleteProduct = async (id, name) => {
+      if (!confirm(`Delete "${name}" from the menu?`)) return;
+      try {
+        await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
+        await loadProductsTable();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    // ==================== 3. ACTIVITY LOG ====================
+    async function loadActivityLogs() {
+      const logs = await apiFetch('/api/activity-logs');
+      const tbody = document.getElementById('activity-tbody');
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">No activity logs yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map((l) => `
+        <tr>
+          <td>${new Date(l.timestamp).toLocaleString()}</td>
+          <td><strong>${l.action}</strong></td>
+          <td>${l.product_name || l.product_id || '-'}</td>
+          <td>${l.before || '-'}</td>
+          <td>${l.after || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== 4. BACKUP & EXPORT ====================
+    document.getElementById('btn-export-orders-csv').addEventListener('click', () => triggerDemoExport('orders-csv'));
+    document.getElementById('btn-export-sales-csv').addEventListener('click', () => triggerDemoExport('sales-csv'));
+    document.getElementById('btn-export-backup-json').addEventListener('click', () => triggerDemoExport('backup-json'));
+
+    async function loadBackups() {
+      const backups = await apiFetch('/api/backups');
+      const tbody = document.getElementById('backups-tbody');
+      if (!backups || backups.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--text-muted);">No daily backups generated yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = backups.map((b) => `
+        <tr>
+          <td>${b.filename}</td>
+          <td>${Math.max(1, Math.round((b.size_bytes || 0) / 1024))} KB</td>
+          <td style="text-align:right;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="triggerDemoExport('backup-json')">Download</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== 5. STAFF MANAGEMENT ====================
+    async function loadStaffTable() {
+      const staff = await apiFetch('/api/staff');
+      const tbody = document.getElementById('staff-tbody');
+      tbody.innerHTML = staff.map((s) => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.role}</td>
+          <td>${s.active ? 'Active' : 'Inactive'}</td>
+          <td>
+            <div class="action-btn-group">
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetStaffPin('${s.id}', '${s.name.replace(/'/g, "\\'")}')">Reset PIN</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeStaff('${s.id}', '${s.name.replace(/'/g, "\\'")}')">Remove</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btn-header-add-staff').addEventListener('click', () => {
+      document.getElementById('new-staff-name').focus();
+    });
+
+    document.getElementById('staff-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('staff-form-error');
+      errBox.classList.add('hidden');
+
+      const payload = {
+        name: document.getElementById('new-staff-name').value.trim(),
+        pin: document.getElementById('new-staff-pin').value.trim(),
+        pin_confirm: document.getElementById('new-staff-pin-confirm').value.trim(),
+        role: document.getElementById('new-staff-role').value,
+      };
+
+      try {
+        await apiFetch('/api/staff', { method: 'POST', body: payload });
+        e.target.reset();
+        await loadStaffTable();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    window.resetStaffPin = async (id, name) => {
+      const newPin = prompt(`Enter new 4-digit PIN for ${name}:`);
+      if (!newPin) return;
+      if (!/^\d{4}$/.test(newPin)) {
+        alert('PIN must be exactly 4 digits.');
+        return;
+      }
+      try {
+        const res = await apiFetch(`/api/staff/${id}/pin`, {
+          method: 'PUT',
+          body: { pin: newPin, pin_confirm: newPin },
+        });
+        alert(res.message || 'PIN updated.');
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.removeStaff = async (id, name) => {
+      if (!confirm(`Remove staff member "${name}"?`)) return;
+      try {
+        await apiFetch(`/api/staff/${id}`, { method: 'DELETE' });
+        await loadStaffTable();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    // Init Owner Page
+    (async () => {
+      const user = await guardProtectedPage('Owner');
+      if (!user) return;
+      document.getElementById('owner-name-label').textContent = user.name;
+      await loadSalesDashboard();
+      startLiveMenuSync(() => {
+        if (!document.getElementById('tab-products').classList.contains('hidden')) {
+          loadProductsTable();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

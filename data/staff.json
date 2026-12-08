@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "name": "Owner",
+    "pin_hash": "ea0831f9180c9dcc:229af6a105f933ba00159a91e551ec74ace49b04b26b9e3ed65b4447ce0b8e57dfb24545307b33bdcda510af56566055f176832e203824445e6a1a9f5fe38781",
+    "role": "Owner",
+    "active": true,
+    "deleted": false
+  },
+  {
+    "id": 2,
+    "name": "Staff",
+    "pin_hash": "6c9e31650b589bd7:505dfb4088fe551370ba31c045d57487f552e3e7e5617e63a77142e9bb35c9423f767010e238a71167464393ce6af96a3e3abd05f1678067fe427dc6aebb876f",
+    "role": "Staff",
+    "active": true,
+    "deleted": false
+  },
+  {
+    "id": 3,
+    "name": "Maria",
+    "pin_hash": "c0f18ab91997736a:3b7b6b319c834e137d6276e90c39e41652ebff4384b2dcbc7688e577ae646143924ff9358d18f3d44735c44737553fa9fab0d508849bbc7266289634502badaf",
+    "role": "Staff",
+    "active": false,
+    "deleted": true
+  },
+  {
+    "id": 4,
+    "name": "Ava",
+    "pin_hash": "51a1d4c8c059dca8:b214bbce14e8dc32f2b9a8841e19a53fdbd63fd6e23ee0c210603b67cb403650a0095810198590039638bb94b60453a8b3fee3a66ecbf7978bd370974bf082b2",
+    "role": "Staff",
+    "active": false,
+    "deleted": true
+  }
+]

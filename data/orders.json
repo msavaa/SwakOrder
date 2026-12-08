@@ -1,0 +1,95 @@
+[
+  {
+    "order_no": 1,
+    "created_at": "2026-12-04T20:31:02.572Z",
+    "items": [
+      {
+        "name": "Cheeseburger",
+        "quantity": 1,
+        "unit_price": 75,
+        "subtotal": 75
+      },
+      {
+        "name": "Carbonara",
+        "quantity": 1,
+        "unit_price": 99,
+        "subtotal": 99
+      },
+      {
+        "name": "Lechon Kawali",
+        "quantity": 1,
+        "unit_price": 129,
+        "subtotal": 129
+      },
+      {
+        "name": "Pepperoni",
+        "quantity": 1,
+        "unit_price": 199,
+        "subtotal": 199
+      }
+    ],
+    "notes": "",
+    "total": 502,
+    "order_type": "Dine-in",
+    "payment_method": "Cash",
+    "amount_paid": null,
+    "amount_received": 1000,
+    "change": 498,
+    "reference_no": null,
+    "sender_no": null,
+    "staff_name": "Staff",
+    "deleted": false
+  },
+  {
+    "order_no": 2,
+    "created_at": "2026-12-05T03:21:02.604Z",
+    "items": [
+      {
+        "name": "Cheese",
+        "quantity": 1,
+        "unit_price": 169,
+        "subtotal": 169
+      }
+    ],
+    "notes": "",
+    "total": 169,
+    "order_type": "Dine-in",
+    "payment_method": "Cash",
+    "amount_paid": null,
+    "amount_received": 500,
+    "change": 331,
+    "reference_no": null,
+    "sender_no": null,
+    "staff_name": "Staff",
+    "deleted": false
+  },
+  {
+    "order_no": 3,
+    "created_at": "2026-12-06T12:12:50.354Z",
+    "items": [
+      {
+        "name": "Cheeseburger",
+        "quantity": 1,
+        "unit_price": 80,
+        "subtotal": 80
+      },
+      {
+        "name": "Spaghetti",
+        "quantity": 1,
+        "unit_price": 79,
+        "subtotal": 79
+      }
+    ],
+    "notes": "",
+    "total": 159,
+    "order_type": "Dine-in",
+    "payment_method": "Cash",
+    "amount_paid": null,
+    "amount_received": 163,
+    "change": 4,
+    "reference_no": null,
+    "sender_no": null,
+    "staff_name": "Staff",
+    "deleted": false
+  }
+]

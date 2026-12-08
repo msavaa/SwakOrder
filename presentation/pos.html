@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwakOrder — POS Terminal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Dark Header -->
+  <header class="pos-topbar no-print">
+    <div>
+      <a href="pos.html" class="brand-logo">
+        <img src="images/logo 2.png" alt="SwakOrder" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="brand-logo-fallback" style="display:none;">
+          <span class="brand-burger-icon">🍔</span>
+          <div class="brand-text"><span>Swak</span><span>Order</span></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="pos-greeting">
+      <h1>Hi, <span id="pos-user-name">Staff</span>!</h1>
+      <p id="pos-live-clock">December 04, 2026 | 11:31 PM</p>
+    </div>
+
+    <div class="pos-nav-actions">
+      <a href="owner.html" id="btn-back-owner" class="pos-top-btn hidden">Owner Panel</a>
+      <button type="button" id="nav-new-order" class="pos-top-btn active">New Order</button>
+      <button type="button" id="nav-orders-list" class="pos-top-btn">Orders</button>
+      <button type="button" id="btn-pos-signout" class="pos-top-btn signout">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="pos-container">
+
+    <!-- ==================== VIEW 1: NEW ORDER ==================== -->
+    <section id="view-new-order" class="pos-order-layout">
+      <!-- Left: Category Filter + Product Cards -->
+      <div>
+        <div class="category-pills" id="category-tabs">
+          <button type="button" class="cat-pill active" data-cat="All">All</button>
+          <button type="button" class="cat-pill" data-cat="Burgers">Burgers</button>
+          <button type="button" class="cat-pill" data-cat="Pasta">Pasta</button>
+          <button type="button" class="cat-pill" data-cat="Rice Meals">Rice Meals</button>
+          <button type="button" class="cat-pill" data-cat="Pizza">Pizza</button>
+        </div>
+
+        <div class="product-grid" id="pos-product-grid"></div>
+      </div>
+
+      <!-- Right: Order Summary / Cart -->
+      <aside class="cart-panel">
+        <div class="cart-order-no">Order no. <span id="next-order-no">---</span></div>
+
+        <div class="cart-items-list" id="cart-items-container">
+          <p style="color:var(--text-muted); font-size:0.9rem; padding:24px 0; text-align:center;">
+            Tap a product on the left to add it to the order.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="order-notes">Notes</label>
+          <input type="text" id="order-notes" class="form-control" placeholder="Special Notes" />
+        </div>
+
+        <div class="form-group">
+          <label for="order-type">Order Type</label>
+          <select id="order-type" class="form-control">
+            <option value="Dine-in">Dine-in</option>
+            <option value="Take-out">Take-out</option>
+          </select>
+        </div>
+
+        <div class="cart-total-row">
+          <span>Total</span>
+          <span id="cart-total-display">PHP 0</span>
+        </div>
+
+        <button type="button" id="btn-charge" class="btn btn-primary btn-block" disabled>Charge</button>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 2: PAYMENT (CASH / GCASH) ==================== -->
+    <section id="view-payment" class="payment-wrapper hidden">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 id="payment-card-title">Payment: Cash</h2>
+          <button type="button" id="btn-back-to-cart" class="btn btn-outline btn-sm">← Back</button>
+        </div>
+
+        <div class="payment-header-row">
+          <span>Total</span>
+          <span id="pay-total-amount">PHP 0</span>
+        </div>
+
+        <div class="payment-method-tabs">
+          <button type="button" id="tab-pay-cash" class="method-tab active">Cash</button>
+          <button type="button" id="tab-pay-gcash" class="method-tab">GCash</button>
+        </div>
+
+        <div id="payment-error" class="error-banner hidden"></div>
+
+        <!-- Cash Form -->
+        <div id="cash-payment-fields">
+          <div class="form-group">
+            <label for="cash-received">Amount received</label>
+            <input type="number" id="cash-received" class="form-control" placeholder="PHP" min="0" step="0.01" />
+          </div>
+
+          <div class="quick-cash-row">
+            <button type="button" class="quick-cash-btn" id="btn-cash-exact">Exact</button>
+            <button type="button" class="quick-cash-btn" data-cash="100">100</button>
+            <button type="button" class="quick-cash-btn" data-cash="500">500</button>
+            <button type="button" class="quick-cash-btn" data-cash="1000">1000</button>
+          </div>
+
+          <div class="change-display">
+            <span>Change</span>
+            <span id="cash-change-display">PHP 0</span>
+          </div>
+        </div>
+
+        <!-- GCash Form -->
+        <div id="gcash-payment-fields" class="hidden">
+          <div class="form-group">
+            <label for="gcash-amount-paid">Amount paid</label>
+            <input type="number" id="gcash-amount-paid" class="form-control" placeholder="PHP" min="0" step="0.01" />
+          </div>
+
+          <div class="form-group">
+            <label for="gcash-ref-no">Reference number (required)</label>
+            <input type="text" id="gcash-ref-no" class="form-control" inputmode="numeric" placeholder="Digits only" />
+          </div>
+
+          <div class="form-group">
+            <label for="gcash-sender-no">Sender's number (optional)</label>
+            <input type="text" id="gcash-sender-no" class="form-control" placeholder="09XXXXXXXXX" />
+          </div>
+        </div>
+
+        <button type="button" id="btn-confirm-payment" class="btn btn-primary btn-block">Confirm Payment</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PRINT SLIP ==================== -->
+    <section id="view-receipt" class="receipt-wrapper hidden">
+      <div class="receipt-card" id="receipt-printable">
+        <div class="receipt-title">SwakOrder</div>
+        <div class="receipt-meta" id="slip-meta">Order no. 000 | 0000-00-00 00:00 | Staff</div>
+
+        <div id="slip-items"></div>
+
+        <div class="receipt-notes" id="slip-notes"></div>
+
+        <div class="receipt-total-row">
+          <span>Total</span>
+          <span id="slip-total">PHP 0</span>
+        </div>
+
+        <div class="receipt-pay-details" id="slip-payment-info"></div>
+
+        <div class="receipt-actions no-print">
+          <button type="button" id="btn-print-slip" class="btn btn-primary">Print Slip</button>
+          <button type="button" id="btn-receipt-new-order" class="btn btn-cream">New Order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ORDERS LIST ==================== -->
+    <section id="view-orders-list" class="hidden">
+      <h2 class="page-heading" style="margin-bottom:18px;">Orders List</h2>
+
+      <div class="filter-bar">
+        <input type="text" id="orders-search-q" class="form-control" placeholder="Search order number" />
+        <input type="date" id="orders-search-date" class="form-control" />
+      </div>
+
+      <div class="card-box">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order no.</th>
+                <th>Time</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Staff</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-list-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+  <script src="product.js"></script>
+  <script>
+    startLiveClock('pos-live-clock', ' | ');
+
+    let currentUser = null;
+    let menuProducts = [];
+    let selectedCategory = 'All';
+    let cart = [];
+    let paymentMethod = 'Cash';
+
+    function showPosView(viewName) {
+      ['new-order', 'payment', 'receipt', 'orders-list'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+
+      document.getElementById('nav-new-order').classList.toggle('active', viewName === 'new-order' || viewName === 'payment' || viewName === 'receipt');
+      document.getElementById('nav-orders-list').classList.toggle('active', viewName === 'orders-list');
+    }
+
+    document.getElementById('nav-new-order').addEventListener('click', () => showPosView('new-order'));
+    document.getElementById('nav-orders-list').addEventListener('click', () => {
+      showPosView('orders-list');
+      loadOrdersHistory();
+    });
+    document.getElementById('btn-pos-signout').addEventListener('click', signOutUser);
+
+    async function loadMenu() {
+      try {
+        menuProducts = await apiFetch('/api/products');
+        renderMenuGrid();
+        cart = cart.filter((c) => {
+          const live = menuProducts.find((p) => String(p.id) === String(c.product_id));
+          if (!live || !live.available) return false;
+          c.price = live.price;
+          c.name = live.name;
+          return true;
+        });
+        renderCart();
+      } catch (err) {
+        console.error('Menu load error:', err);
+      }
+    }
+
+    function renderMenuGrid() {
+      const grid = document.getElementById('pos-product-grid');
+      const items = selectedCategory === 'All'
+        ? menuProducts
+        : menuProducts.filter((p) => p.category === selectedCategory);
+
+      if (!items || items.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-muted);">No products found in this category.</p>';
+        return;
+      }
+
+      grid.innerHTML = items.map((p) => {
+        const imgUrl = getProductImage(p.name);
+        return `
+          <div class="product-card ${p.available ? '' : 'sold-out'}" onclick="addToCart('${p.id}')">
+            <div class="product-img-box">
+              ${imgUrl
+                ? `<img src="${imgUrl}" alt="${p.name}" onerror="this.style.display='none';" />`
+                : `<span style="color:#999; font-weight:600;">Image</span>`
+              }
+              ${!p.available ? '<span class="sold-out-badge">Sold Out</span>' : ''}
+              <button type="button" class="avail-toggle-chip" onclick="event.stopPropagation(); toggleProductSoldOut('${p.id}', ${!p.available})">
+                ${p.available ? 'Mark Sold Out' : 'Restock'}
+              </button>
+            </div>
+            <div class="product-info">
+              <div class="product-name">${p.name}</div>
+              <div class="product-price">${formatPHP(p.price)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('category-tabs').addEventListener('click', (e) => {
+      const pill = e.target.closest('.cat-pill');
+      if (!pill) return;
+      document.querySelectorAll('.cat-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      selectedCategory = pill.dataset.cat;
+      renderMenuGrid();
+    });
+
+    window.toggleProductSoldOut = async (productId, nextAvailable) => {
+      try {
+        await apiFetch(`/api/products/${productId}/availability`, {
+          method: 'PATCH',
+          body: { available: nextAvailable },
+        });
+        await loadMenu();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.addToCart = (productId) => {
+      const prod = menuProducts.find((p) => String(p.id) === String(productId));
+      if (!prod || !prod.available) return;
+
+      const existing = cart.find((c) => String(c.product_id) === String(productId));
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          product_id: prod.id,
+          name: prod.name,
+          price: Number(prod.price),
+          quantity: 1,
+        });
+      }
+      renderCart();
+    };
+
+    window.updateCartQty = (productId, delta) => {
+      const idx = cart.findIndex((c) => String(c.product_id) === String(productId));
+      if (idx === -1) return;
+      cart[idx].quantity += delta;
+      if (cart[idx].quantity <= 0) {
+        cart.splice(idx, 1);
+      }
+      renderCart();
+    };
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const chargeBtn = document.getElementById('btn-charge');
+      const total = getCartTotal();
+
+      document.getElementById('cart-total-display').textContent = formatPHP(total);
+      chargeBtn.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem; padding:24px 0; text-align:center;">Tap a product on the left to add it to the order.</p>';
+        return;
+      }
+
+      container.innerHTML = cart.map((item) => `
+        <div class="cart-item-row">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn" onclick="updateCartQty('${item.product_id}', -1)">-</button>
+            <span>${item.quantity}</span>
+            <button type="button" class="qty-btn" onclick="updateCartQty('${item.product_id}', 1)">+</button>
+          </div>
+          <div class="cart-item-subtotal">${formatPHP(item.price * item.quantity)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== PAYMENT FLOW ====================
+    document.getElementById('btn-charge').addEventListener('click', () => {
+      if (cart.length === 0) return;
+      const total = getCartTotal();
+      document.getElementById('pay-total-amount').textContent = formatPHP(total);
+      document.getElementById('gcash-amount-paid').value = total;
+      document.getElementById('cash-received').value = '';
+      document.getElementById('cash-change-display').textContent = 'PHP 0';
+      document.getElementById('payment-error').classList.add('hidden');
+      setPaymentMethod('Cash');
+      showPosView('payment');
+    });
+
+    document.getElementById('btn-back-to-cart').addEventListener('click', () => showPosView('new-order'));
+
+    function setPaymentMethod(method) {
+      paymentMethod = method;
+      document.getElementById('payment-card-title').textContent = `Payment: ${method}`;
+      document.getElementById('tab-pay-cash').classList.toggle('active', method === 'Cash');
+      document.getElementById('tab-pay-gcash').classList.toggle('active', method === 'GCash');
+      document.getElementById('cash-payment-fields').classList.toggle('hidden', method !== 'Cash');
+      document.getElementById('gcash-payment-fields').classList.toggle('hidden', method !== 'GCash');
+      document.getElementById('payment-error').classList.add('hidden');
+    }
+
+    document.getElementById('tab-pay-cash').addEventListener('click', () => setPaymentMethod('Cash'));
+    document.getElementById('tab-pay-gcash').addEventListener('click', () => setPaymentMethod('GCash'));
+
+    const cashInput = document.getElementById('cash-received');
+    function updateCashChange() {
+      const total = getCartTotal();
+      const received = Number(cashInput.value) || 0;
+      const change = Math.max(0, received - total);
+      document.getElementById('cash-change-display').textContent = formatPHP(change);
+    }
+    cashInput.addEventListener('input', updateCashChange);
+
+    document.getElementById('btn-cash-exact').addEventListener('click', () => {
+      cashInput.value = getCartTotal();
+      updateCashChange();
+    });
+
+    document.querySelectorAll('[data-cash]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cashInput.value = btn.dataset.cash;
+        updateCashChange();
+      });
+    });
+
+    document.getElementById('btn-confirm-payment').addEventListener('click', async () => {
+      const errBox = document.getElementById('payment-error');
+      errBox.classList.add('hidden');
+
+      const payload = {
+        order_type: document.getElementById('order-type').value,
+        payment_method: paymentMethod,
+        notes: document.getElementById('order-notes').value.trim(),
+        items: cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity })),
+      };
+
+      if (paymentMethod === 'Cash') {
+        const received = Number(cashInput.value);
+        if (!received || received < getCartTotal()) {
+          errBox.textContent = 'Amount received is insufficient.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        payload.amount_received = received;
+      } else {
+        const refNo = document.getElementById('gcash-ref-no').value.trim();
+        if (!/^\d+$/.test(refNo)) {
+          errBox.textContent = 'GCash reference number is required (digits only).';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        payload.amount_paid = Number(document.getElementById('gcash-amount-paid').value) || getCartTotal();
+        payload.reference_no = refNo;
+        payload.sender_no = document.getElementById('gcash-sender-no').value.trim();
+      }
+
+      try {
+        const savedOrder = await apiFetch('/api/orders', {
+          method: 'POST',
+          body: payload,
+        });
+
+        cart = [];
+        document.getElementById('order-notes').value = '';
+        document.getElementById('gcash-ref-no').value = '';
+        document.getElementById('gcash-sender-no').value = '';
+        renderCart();
+        updateNextOrderNumber();
+
+        renderReceiptSlip(savedOrder);
+        showPosView('receipt');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    // ==================== RECEIPT SLIP ====================
+    function renderReceiptSlip(order = {}) {
+      const items = Array.isArray(order.items) ? order.items : [];
+      const orderNum = String(order.order_no || 0).padStart(3, '0');
+      const timestamp = order.created_at ? new Date(order.created_at).toLocaleString() : new Date().toLocaleString();
+
+      document.getElementById('slip-meta').textContent =
+        `Order no. ${orderNum} | ${timestamp} | ${order.staff_name || 'Staff'}`;
+
+      document.getElementById('slip-items').innerHTML = items.length > 0
+        ? items.map((i) => {
+            const unit = Number(i.unit_price ?? i.price ?? 0);
+            const qty = Number(i.quantity || 1);
+            const lineSub = Number(i.subtotal ?? unit * qty);
+            return `
+              <div class="receipt-line">
+                <span>${qty} x ${i.name || 'Item'}</span>
+                <span>${formatPHP(lineSub)}</span>
+              </div>
+            `;
+          }).join('')
+        : '<div class="receipt-line"><span>No items recorded on slip</span><span>PHP 0</span></div>';
+
+      document.getElementById('slip-notes').textContent = order.notes ? `Notes: ${order.notes}` : '';
+      document.getElementById('slip-total').textContent = formatPHP(order.total || 0);
+
+      if (order.payment_method === 'GCash') {
+        document.getElementById('slip-payment-info').innerHTML = `
+          <div>Payment: GCash (${order.order_type || 'Dine-in'})</div>
+          <div>Reference number: ${order.reference_no || '-'}</div>
+          ${order.sender_no ? `<div>Sender: ${order.sender_no}</div>` : ''}
+        `;
+      } else {
+        document.getElementById('slip-payment-info').innerHTML = `
+          <div>Payment: Cash (${order.order_type || 'Dine-in'})</div>
+          <div>Amount Received: ${formatPHP(order.amount_received || 0)}</div>
+          <div>Change: ${formatPHP(order.change || 0)}</div>
+        `;
+      }
+    }
+
+    document.getElementById('btn-print-slip').addEventListener('click', () => window.print());
+    document.getElementById('btn-receipt-new-order').addEventListener('click', () => showPosView('new-order'));
+
+    // ==================== ORDERS LIST ====================
+    async function loadOrdersHistory() {
+      const q = document.getElementById('orders-search-q').value.trim();
+      const date = document.getElementById('orders-search-date').value;
+      const params = new URLSearchParams();
+      if (q) params.set('q', q);
+      if (date) params.set('date', date);
+
+      const url = '/api/orders' + (params.toString() ? `?${params.toString()}` : '');
+      const orders = await apiFetch(url);
+      const tbody = document.getElementById('orders-list-tbody');
+
+      if (!orders || orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">No orders found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = orders.map((o) => {
+        const count = (o.items || []).reduce((sum, i) => sum + i.quantity, 0);
+        const timeStr = o.created_at
+          ? new Date(o.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : '--:--';
+        return `
+          <tr>
+            <td><strong>${String(o.order_no).padStart(4, '0')}</strong></td>
+            <td>${timeStr}</td>
+            <td>${count} ${count === 1 ? 'Item' : 'Items'}</td>
+            <td>${formatPHP(o.total)}</td>
+            <td>${o.payment_method}</td>
+            <td>${o.staff_name || '-'}</td>
+            <td style="text-align:right;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="viewOrderSlip(${o.order_no})">View</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.viewOrderSlip = async (orderNo) => {
+      try {
+        const order = await apiFetch(`/api/orders/${orderNo}`);
+        renderReceiptSlip(order);
+        showPosView('receipt');
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    document.getElementById('orders-search-q').addEventListener('input', loadOrdersHistory);
+    document.getElementById('orders-search-date').addEventListener('change', loadOrdersHistory);
+
+    async function updateNextOrderNumber() {
+      try {
+        const orders = await apiFetch('/api/orders');
+        const highest = orders && orders.length > 0 ? Math.max(...orders.map((o) => o.order_no)) : 0;
+        document.getElementById('next-order-no').textContent = String(highest + 1).padStart(3, '0');
+      } catch (_) {
+        document.getElementById('next-order-no').textContent = '001';
+      }
+    }
+
+    (async () => {
+      currentUser = await guardProtectedPage();
+      if (!currentUser) return;
+
+      document.getElementById('pos-user-name').textContent = currentUser.name;
+      if (currentUser.role === 'Owner') {
+        document.getElementById('btn-back-owner').classList.remove('hidden');
+      }
+
+      await loadMenu();
+      await updateNextOrderNumber();
+      startLiveMenuSync(loadMenu);
+    })();
+  </script>
+</body>
+</html>

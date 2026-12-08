@@ -1,0 +1,130 @@
+[
+  {
+    "id": 1,
+    "name": "Cheeseburger",
+    "category": "Burgers",
+    "price": 80,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 2,
+    "name": "Cheesy Bacon Burger",
+    "category": "Burgers",
+    "price": 105,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 3,
+    "name": "Chicken Burger",
+    "category": "Burgers",
+    "price": 89,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 4,
+    "name": "Ultimate Burger",
+    "category": "Burgers",
+    "price": 159,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 5,
+    "name": "Spaghetti",
+    "category": "Pasta",
+    "price": 79,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 6,
+    "name": "Carbonara",
+    "category": "Pasta",
+    "price": 99,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 7,
+    "name": "Mac & Cheese",
+    "category": "Pasta",
+    "price": 95,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 8,
+    "name": "Chicken Pesto",
+    "category": "Pasta",
+    "price": 119,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 9,
+    "name": "Shanghai Rice",
+    "category": "Rice Meals",
+    "price": 85,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 10,
+    "name": "Lechon Kawali",
+    "category": "Rice Meals",
+    "price": 129,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 11,
+    "name": "Buttered Shrimp",
+    "category": "Rice Meals",
+    "price": 145,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 12,
+    "name": "Chicken Cordon Bleu",
+    "category": "Rice Meals",
+    "price": 135,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 13,
+    "name": "Hawaiian",
+    "category": "Pizza",
+    "price": 189,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 14,
+    "name": "Pepperoni",
+    "category": "Pizza",
+    "price": 199,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 15,
+    "name": "Cheese",
+    "category": "Pizza",
+    "price": 169,
+    "available": true,
+    "deleted": false
+  },
+  {
+    "id": 16,
+    "name": "Mushroom",
+    "category": "Pizza",
+    "price": 179,
+    "available": true,
+    "deleted": false
+  }
+]

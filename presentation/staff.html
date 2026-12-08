@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwakOrder — Staff Terminal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
+  <p style="font-weight:600; color:var(--brown-800);">Loading SwakOrder POS Terminal...</p>
+  <script src="script.js"></script>
+  <script>
+    (async () => {
+      const user = await guardProtectedPage();
+      if (user) {
+        window.location.replace('pos.html');
+      }
+    })();
+  </script>
+</body>
+</html>

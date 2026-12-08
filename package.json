@@ -1,0 +1,16 @@
+{
+  "name": "swakorder",
+  "version": "1.0.0",
+  "description": "SwakOrder POS & Owner Dashboard with 3-tier architecture (Presentation, Application, Data)",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "dev": "nodemon main.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
